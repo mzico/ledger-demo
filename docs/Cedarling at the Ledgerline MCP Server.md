@@ -95,21 +95,24 @@ Agama Lab is where Ledgerline's rules are written, signed and rehearsed; it is n
 
 ## Work items
 
-Status on Nov 16, 2026: the main path works on `ledger-demo`. With a real token and the real Flask sidecar, Search is allowed, Share is denied, Read with `prompt_injection` is denied, and Lock stored the signed records with valid signatures. Store v0.1.2 is live, and a signed Search decision made under it verifies on cedarling.dev.
+Status on Nov 28, 2026: the flow works end to end through Solo's agentgateway for allowed calls. The check now runs at agentgateway, which calls an ExtMCP adapter on `ledger-demo`; the adapter asks the Cedarling sidecar. All three tools passed as Bob on Nov 25. `account_info` and `sector_outlook` passed with a second test user on Nov 27. Lock stored the signed records. A DENY for a forbidden action has not been run through the full flow.
 
 | # | Item | Status |
 | --- | --- | --- |
-| 1 | Token claims | Done: `scp` array added; `scope` stays a string |
-| 2 | Lock setup | Done: sidecar client, `ledgerline` evidence domain, `FIRST_OBSERVED` chain mode, signing key registered |
-| 3, 4 | Store released and served | Done: v0.1.2 released ([PR #1](https://github.com/mzico/ledgerline-policies/pull/1) merged) and served; hash matches the release |
-| 5 | Sidecar against Lock | Done with a pasted Lock token |
-| 6 | MCP server pre-tool check | Open: send `Jans::Application`, `fraud_indicators` and both audit headers |
-| 7 | Gateway trace id | Asked Nick; not blocking, the MCP server falls back to `exec-<uuid>` |
-| 8 | Full ID-JAG flow on the rebuilt server | Open |
-| 9 | Proof bundle for ledger-demo | Done: tools/make\_proof\_bundle.py (ledgerline-policies PR #2, merged); the v0.1.2 bundle's signature and .cjar hash verify |
-| 12 | Re-test and release v0.1.2 | Done: aud and scp map on 2.6.10; Search allowed under v0.1.2 |
-| 13 | Sandbox login | Intermittent: passed on retry; reopen with jans-auth logs if it recurs |
-| 15 | cedarling.dev sample, proof and tutorial | Draft in GluuFederation/websites#83 with the v0.1.2 proof; waits on 8 and the real tool names |
+| 1 | Token claims | Done: `scp` array added; `scope` stays a string. The user's email and sign-in method (`acr`, `amr`) now carry through the ID-JAG flow |
+| 2 | Lock setup | Done: `ledgerline` evidence domain, `FIRST_OBSERVED` chain mode, signing key registered |
+| 3, 4 | Store released and served | Done: v0.1.2 released ([PR #1](https://github.com/mzico/ledgerline-policies/pull/1) merged) and served by Lock |
+| 5 | Sidecar against Lock | Done: runs as a service on `ledger-demo` |
+| 6 | Pre-tool check | Done in a different place than designed: agentgateway calls the ExtMCP adapter, which sets the audit headers. No MCP server change. Tools map to `Read` or `Search`; the tool name and arguments do not reach Cedarling yet |
+| 7 | Gateway trace id | Done: the adapter uses the trace id that arrives with the gateway call |
+| 8 | Full ID-JAG flow | Done for ALLOW (Nov 25 and 27). Open: DENY through the full flow |
+| 9 | Proof bundle for ledger-demo | Done: tools/make\_proof\_bundle.py. A bundle for a Nov 25 `Search` decision reports a valid signature (generated Nov 28) |
+| 12 | Re-test and release v0.1.2 | Done |
+| 13 | Sandbox login | Intermittent as of Nov 16; not rechecked |
+| 14 | Renewing Lock token | Done: SSA and client registration. Open: a lasting fix for SSA signing-key rotation (a new SSA was needed on Nov 27) |
+| 15 | cedarling.dev sample, proof and tutorial | Not rechecked since Nov 16. Real tool names are now known: `account_info`, `sector_outlook`, `research_note` |
+
+Open for the policy: rules based on the real tool names and arguments; whether the user should appear in the evidence.
 
 | # | Work item | Owner | Depends on |
 | --- | --- | --- | --- |
